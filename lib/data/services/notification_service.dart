@@ -11,7 +11,7 @@ class NotificationService implements NotificacionesRepository {
   Future<void> inicializar() async {
     if (_listo) return;
     const init = InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher'));
-    await _plugin.initialize(init);
+    await _plugin.initialize(settings: init);
     final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     await android?.requestNotificationsPermission();
     _listo = true;
@@ -32,6 +32,6 @@ class NotificationService implements NotificacionesRepository {
         category: AndroidNotificationCategory.alarm,
       ),
     );
-    await _plugin.show(id, titulo, cuerpo, detalles);
+    await _plugin.show(id: id, title: titulo, body: cuerpo, notificationDetails: detalles);
   }
 }

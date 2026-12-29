@@ -1,4 +1,4 @@
-package com.example.pry_smartrial
+package ec.smarttrails.app
 
 import io.flutter.embedding.android.FlutterActivity
 
