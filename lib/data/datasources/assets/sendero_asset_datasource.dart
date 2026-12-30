@@ -9,6 +9,10 @@ class SenderoAssetDataSource {
     'assets/senderos/limpiopungo.geojson',
     'assets/senderos/pasochoa.geojson',
     'assets/senderos/rucu_pichincha.geojson',
+    'assets/senderos/chaupitena.geojson',
+    'assets/senderos/chaquinan.geojson',
+    'assets/senderos/ilalo.geojson',
+    'assets/senderos/ruminahui.geojson',
   ];
 
   Future<List<Sendero>> cargar() async {

@@ -13,9 +13,11 @@ class SenderoRepositoryImpl implements SenderoRepository {
 
   @override
   Future<void> inicializar() async {
-    if (await _local.contar() > 0) return;
+    // Agrega los senderos incluidos en la app que falten en el teléfono, para que
+    // los nuevos también aparezcan al actualizar una instalación anterior.
+    final guardados = {for (final s in await _local.todos()) s.id};
     for (final s in await _assets.cargar()) {
-      await _local.upsertConservandoDescarga(s);
+      if (!guardados.contains(s.id)) await _local.upsertConservandoDescarga(s);
     }
   }
 
