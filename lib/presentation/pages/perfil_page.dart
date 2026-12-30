@@ -93,15 +93,6 @@ class PerfilPage extends StatelessWidget {
               ]),
             ),
           ),
-          const SizedBox(height: 12),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.cloud_upload),
-              title: const Text('Publicar senderos de ejemplo en Firestore'),
-              subtitle: const Text('Carga inicial del catálogo (requiere Internet y reglas de escritura).'),
-              onTap: sync.enLinea ? sync.publicarCatalogo : null,
-            ),
-          ),
           const SizedBox(height: 20),
           AppButton(
             etiqueta: 'Cerrar sesión',
