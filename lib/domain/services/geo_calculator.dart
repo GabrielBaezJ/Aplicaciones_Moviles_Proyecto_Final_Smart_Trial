@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import '../entities/punto_geografico.dart';
 
 class CercaniaSendero {
@@ -61,6 +62,23 @@ abstract final class GeoCalculator {
     return ganancia;
   }
 
+  /// Desnivel negativo acumulado con el mismo filtro de ruido que la subida.
+  static double desnivelNegativo(List<PuntoGeografico> p, {double umbral = 3}) {
+    if (p.isEmpty) return 0;
+    var ref = p.first.altitud;
+    var perdida = 0.0;
+    for (final pt in p.skip(1)) {
+      final d = pt.altitud - ref;
+      if (d < -umbral) {
+        perdida -= d;
+        ref = pt.altitud;
+      } else if (d > umbral) {
+        ref = pt.altitud;
+      }
+    }
+    return perdida;
+  }
+
   static ({double max, double min}) rangoAltitud(List<PuntoGeografico> p) {
     if (p.isEmpty) return (max: 0, min: 0);
     var mx = p.first.altitud, mn = p.first.altitud;
@@ -72,10 +90,14 @@ abstract final class GeoCalculator {
   }
 
   /// Distancia mínima de un punto a una polilínea (proyección local equirrectangular).
-  static CercaniaSendero? cercania(PuntoGeografico p, List<PuntoGeografico> linea) {
+  static CercaniaSendero? cercania(
+    PuntoGeografico p,
+    List<PuntoGeografico> linea,
+  ) {
     if (linea.isEmpty) return null;
     final cosLat = math.cos(_rad(p.latitud));
-    double ax(PuntoGeografico q) => _rad(q.longitud - p.longitud) * cosLat * radioTierraM;
+    double ax(PuntoGeografico q) =>
+        _rad(q.longitud - p.longitud) * cosLat * radioTierraM;
     double ay(PuntoGeografico q) => _rad(q.latitud - p.latitud) * radioTierraM;
 
     var mejor = double.infinity;
@@ -101,10 +123,17 @@ abstract final class GeoCalculator {
       }
     }
     final lat = p.latitud + _deg(by / radioTierraM);
-    final lon = p.longitud + _deg(bx / (radioTierraM * (cosLat.abs() < 1e-9 ? 1e-9 : cosLat)));
+    final lon =
+        p.longitud +
+        _deg(bx / (radioTierraM * (cosLat.abs() < 1e-9 ? 1e-9 : cosLat)));
     return CercaniaSendero(
       mejor,
-      PuntoGeografico(latitud: lat, longitud: lon, altitud: p.altitud),
+      PuntoGeografico(
+        latitud: lat,
+        longitud: lon,
+        altitud: p.altitud,
+        tieneAltitud: p.tieneAltitud,
+      ),
     );
   }
 

@@ -18,14 +18,7 @@ abstract final class GeoFormatService {
   static Sendero _featureASendero(Map<String, dynamic> f) {
     final props = (f['properties'] as Map).cast<String, dynamic>();
     final coords = (f['geometry'] as Map)['coordinates'] as List;
-    final puntos = [
-      for (final c in coords)
-        PuntoGeografico(
-          longitud: ((c as List)[0] as num).toDouble(),
-          latitud: (c[1] as num).toDouble(),
-          altitud: c.length > 2 ? (c[2] as num).toDouble() : 0,
-        )
-    ];
+    final puntos = [for (final c in coords) _puntoDesdeGeoJson(c as List)];
     final rango = GeoCalculator.rangoAltitud(puntos);
     return Sendero(
       id: props['id'] as String,
@@ -38,6 +31,16 @@ abstract final class GeoFormatService {
       altitudMaxM: rango.max,
       duracionEstimadaMin: (props['duracion_min'] as num?)?.toInt() ?? 60,
       puntos: puntos,
+    );
+  }
+
+  static PuntoGeografico _puntoDesdeGeoJson(List coordenada) {
+    final tieneAltitud = coordenada.length > 2 && coordenada[2] is num;
+    return PuntoGeografico(
+      longitud: (coordenada[0] as num).toDouble(),
+      latitud: (coordenada[1] as num).toDouble(),
+      altitud: tieneAltitud ? (coordenada[2] as num).toDouble() : 0,
+      tieneAltitud: tieneAltitud,
     );
   }
 
@@ -56,7 +59,12 @@ abstract final class GeoFormatService {
             },
             'geometry': {
               'type': 'LineString',
-              'coordinates': [for (final p in s.puntos) [p.longitud, p.latitud, p.altitud]],
+              'coordinates': [
+                for (final p in s.puntos)
+                  p.tieneAltitud
+                      ? [p.longitud, p.latitud, p.altitud]
+                      : [p.longitud, p.latitud],
+              ],
             },
           }
         ],

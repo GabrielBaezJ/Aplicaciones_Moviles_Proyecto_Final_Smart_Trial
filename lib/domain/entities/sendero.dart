@@ -45,7 +45,7 @@ class Sendero {
   PuntoGeografico get centro {
     final lat = puntos.map((p) => p.latitud).reduce((a, b) => a + b) / puntos.length;
     final lon = puntos.map((p) => p.longitud).reduce((a, b) => a + b) / puntos.length;
-    return PuntoGeografico(latitud: lat, longitud: lon);
+    return PuntoGeografico(latitud: lat, longitud: lon, tieneAltitud: false);
   }
 
   Sendero copyWith({bool? descargado}) => Sendero(

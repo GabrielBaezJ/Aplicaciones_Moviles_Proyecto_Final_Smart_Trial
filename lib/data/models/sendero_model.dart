@@ -40,6 +40,7 @@ abstract final class SenderoModel {
         'altitudMaxM': s.altitudMaxM,
         'duracionEstimadaMin': s.duracionEstimadaMin,
         'puntos': PuntosCodec.aPlano(s.puntos),
+        'tieneElevacion': s.puntos.isNotEmpty && s.puntos.every((p) => p.tieneAltitud),
       };
 
   static Sendero fromFirestore(String id, Map<String, dynamic> d) => Sendero(
@@ -52,6 +53,9 @@ abstract final class SenderoModel {
         desnivelPositivoM: (d['desnivelPositivoM'] as num?)?.toDouble() ?? 0,
         altitudMaxM: (d['altitudMaxM'] as num?)?.toDouble() ?? 0,
         duracionEstimadaMin: (d['duracionEstimadaMin'] as num?)?.toInt() ?? 0,
-        puntos: PuntosCodec.desdePlano((d['puntos'] as List?) ?? const []),
+        puntos: PuntosCodec.desdePlano(
+          (d['puntos'] as List?) ?? const [],
+          tieneAltitud: d['tieneElevacion'] as bool? ?? true,
+        ),
       );
 }

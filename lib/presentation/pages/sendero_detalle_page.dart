@@ -43,6 +43,7 @@ class _Contenido extends StatelessWidget {
     }
     final t = Theme.of(context).textTheme;
     final c = vm.clima;
+    final tieneElevacion = s.puntos.length >= 2 && s.puntos.every((p) => p.tieneAltitud);
 
     return Scaffold(
       appBar: AppBar(title: Text(s.nombre, overflow: TextOverflow.ellipsis)),
@@ -82,12 +83,15 @@ class _Contenido extends StatelessWidget {
             columnas: 2,
             children: [
               StatTile(icono: Icons.straighten, valor: Fmt.km(s.distanciaKm), etiqueta: 'Distancia'),
-              StatTile(icono: Icons.trending_up, valor: '+${s.desnivelPositivoM.round()} m', etiqueta: 'Desnivel'),
-              StatTile(icono: Icons.terrain, valor: '${s.altitudMaxM.round()} m', etiqueta: 'Altitud máx.'),
+              StatTile(
+                icono: Icons.trending_up,
+                valor: tieneElevacion ? '+${s.desnivelPositivoM.round()} m' : '--',
+                etiqueta: 'Desnivel',
+              ),
+              StatTile(icono: Icons.terrain, valor: tieneElevacion ? '${s.altitudMaxM.round()} m' : '--', etiqueta: 'Altitud máx.'),
               StatTile(icono: Icons.schedule, valor: Fmt.duracionMin(s.duracionEstimadaMin), etiqueta: 'Duración est.'),
             ],
           ),
-          const SectionTitle('Perfil de elevación', icono: Icons.show_chart),
           ElevationProfile(puntos: s.puntos),
           const SectionTitle('Trazado del sendero', icono: Icons.route),
           TrailCanvas(sendero: s.puntos, altura: 220),
@@ -95,7 +99,10 @@ class _Contenido extends StatelessWidget {
           Card(
             color: Theme.of(context).colorScheme.tertiaryContainer,
             child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 18,
+                vertical: 8,
+              ),
               textColor: Theme.of(context).colorScheme.onTertiaryContainer,
               iconColor: Theme.of(context).colorScheme.onTertiaryContainer,
               leading: const Icon(Icons.wb_cloudy, size: 34),
