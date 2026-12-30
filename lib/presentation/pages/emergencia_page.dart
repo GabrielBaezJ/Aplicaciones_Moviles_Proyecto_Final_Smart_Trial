@@ -198,6 +198,8 @@ class _NuevoContactoDialogState extends State<_NuevoContactoDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      // Con el teclado abierto queda poco alto: el formulario debe poder desplazarse.
+      scrollable: true,
       title: const Text('Nuevo contacto'),
       content: Form(
         key: _key,
