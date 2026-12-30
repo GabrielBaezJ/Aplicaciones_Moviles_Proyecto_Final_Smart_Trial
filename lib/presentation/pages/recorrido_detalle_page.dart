@@ -8,6 +8,7 @@ import '../../core/utils/formatters.dart';
 import '../../domain/entities/punto_geografico.dart';
 import '../viewmodels/historial_viewmodel.dart';
 import '../widgets/atoms/app_button.dart';
+import '../widgets/molecules/section_title.dart';
 import '../widgets/molecules/stat_tile.dart';
 import '../widgets/organisms/elevation_profile.dart';
 import '../widgets/organisms/trail_canvas.dart';
@@ -40,13 +41,19 @@ class _Contenido extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(Fmt.fecha(r.inicio), style: t.bodyMedium),
-          const SizedBox(height: 4),
-          Chip(
-            avatar: Icon(r.sincronizado ? Icons.cloud_done : Icons.cloud_off, size: 18),
-            label: Text(r.sincronizado ? 'Sincronizado' : 'Pendiente de sincronizar'),
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(Fmt.fecha(r.inicio), style: t.titleSmall),
+              Chip(
+                avatar: Icon(r.sincronizado ? Icons.cloud_done : Icons.cloud_off, size: 18),
+                label: Text(r.sincronizado ? 'Sincronizado' : 'Pendiente de sincronizar'),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           TrailCanvas(
             recorrido: r.puntos,
             fotos: [
@@ -56,13 +63,8 @@ class _Contenido extends StatelessWidget {
             altura: 260,
           ),
           const SizedBox(height: 12),
-          GridView.count(
-            crossAxisCount: 3,
-            childAspectRatio: 1.1,
-            crossAxisSpacing: 8,
-            mainAxisSpacing: 8,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
+          StatRows(
+            columnas: 3,
             children: [
               StatTile(icono: Icons.straighten, valor: Fmt.distancia(r.distanciaM), etiqueta: 'Distancia'),
               StatTile(icono: Icons.timer, valor: Fmt.duracion(r.duracionSeg), etiqueta: 'Tiempo'),
@@ -72,13 +74,10 @@ class _Contenido extends StatelessWidget {
               StatTile(icono: Icons.south, valor: Fmt.altitud(r.altitudMin), etiqueta: 'Alt. mín.'),
             ],
           ),
-          const SizedBox(height: 16),
-          Text('Perfil de elevación', style: t.titleMedium),
-          const SizedBox(height: 8),
+          const SectionTitle('Perfil de elevación', icono: Icons.show_chart),
           ElevationProfile(puntos: r.puntos),
           if (vm.alertas.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Text('Alertas (${vm.alertas.length})', style: t.titleMedium),
+            SectionTitle('Alertas (${vm.alertas.length})', icono: Icons.warning_amber),
             for (final a in vm.alertas)
               ListTile(
                 dense: true,
@@ -89,9 +88,7 @@ class _Contenido extends StatelessWidget {
               ),
           ],
           if (vm.fotos.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Text('Fotografías (${vm.fotos.length})', style: t.titleMedium),
-            const SizedBox(height: 8),
+            SectionTitle('Fotografías (${vm.fotos.length})', icono: Icons.photo_library),
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),

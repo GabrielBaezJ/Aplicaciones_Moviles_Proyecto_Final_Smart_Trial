@@ -43,8 +43,8 @@ class _CompassPainter extends CustomPainter {
     canvas.drawCircle(c, r, Paint()..color = cs.surfaceContainerHighest);
     canvas.drawCircle(c, r, Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..color = cs.outline);
+      ..strokeWidth = 6
+      ..color = cs.primaryContainer);
 
     canvas.save();
     canvas.translate(c.dx, c.dy);
@@ -66,7 +66,7 @@ class _CompassPainter extends CustomPainter {
           text: TextSpan(
               text: n,
               style: TextStyle(
-                  color: g == 0 ? Colors.red : cs.onSurface, fontWeight: FontWeight.bold, fontSize: 20)),
+                  color: g == 0 ? cs.error : cs.onSurface, fontWeight: FontWeight.bold, fontSize: 20)),
           textDirection: TextDirection.ltr,
         )..layout();
         canvas.save();
@@ -84,7 +84,7 @@ class _CompassPainter extends CustomPainter {
         ..lineTo(math.sin(a + 0.12) * (r - 34), -math.cos(a + 0.12) * (r - 34))
         ..lineTo(math.sin(a - 0.12) * (r - 34), -math.cos(a - 0.12) * (r - 34))
         ..close();
-      canvas.drawPath(p, Paint()..color = Colors.deepOrange);
+      canvas.drawPath(p, Paint()..color = cs.secondary);
     }
     canvas.restore();
 

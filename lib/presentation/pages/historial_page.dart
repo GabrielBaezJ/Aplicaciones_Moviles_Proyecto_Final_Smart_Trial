@@ -6,6 +6,7 @@ import '../../core/utils/formatters.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../viewmodels/grabacion_viewmodel.dart';
 import '../viewmodels/historial_viewmodel.dart';
+import '../widgets/molecules/empty_state.dart';
 import '../widgets/molecules/stat_tile.dart';
 import '../widgets/templates/seccion_template.dart';
 
@@ -43,33 +44,35 @@ class _HistorialPageState extends State<HistorialPage> {
       cuerpo: vm.cargando && vm.recorridos.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : vm.recorridos.isEmpty
-              ? const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text('Aún no tienes recorridos. ¡Inicia uno desde Senderos!', textAlign: TextAlign.center),
-                  ),
+              ? const EmptyState(
+                  icono: Icons.hiking,
+                  titulo: 'Aún no tienes recorridos',
+                  mensaje: '¡Inicia uno desde Senderos!',
                 )
               : RefreshIndicator(
                   onRefresh: () async => _cargar(),
                   child: ListView(
                     padding: const EdgeInsets.all(16),
                     children: [
-                      Row(children: [
-                        Expanded(child: StatTile(icono: Icons.route, valor: '${vm.recorridos.length}', etiqueta: 'Recorridos')),
-                        const SizedBox(width: 8),
-                        Expanded(child: StatTile(icono: Icons.straighten, valor: Fmt.distancia(vm.distanciaTotalM), etiqueta: 'Distancia')),
-                        const SizedBox(width: 8),
-                        Expanded(child: StatTile(icono: Icons.timer, valor: Fmt.duracion(vm.tiempoTotalSeg), etiqueta: 'Tiempo')),
+                      StatRows(columnas: 3, children: [
+                        StatTile(icono: Icons.route, valor: '${vm.recorridos.length}', etiqueta: 'Recorridos'),
+                        StatTile(icono: Icons.straighten, valor: Fmt.distancia(vm.distanciaTotalM), etiqueta: 'Distancia'),
+                        StatTile(icono: Icons.timer, valor: Fmt.duracion(vm.tiempoTotalSeg), etiqueta: 'Tiempo'),
                       ]),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 16),
                       for (final r in vm.recorridos)
-                        Dismissible(
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Dismissible(
                           key: ValueKey(r.id),
                           direction: DismissDirection.endToStart,
                           background: Container(
                             alignment: Alignment.centerRight,
                             padding: const EdgeInsets.only(right: 20),
-                            color: Theme.of(context).colorScheme.error,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFBA2D25),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
                             child: const Icon(Icons.delete, color: Colors.white),
                           ),
                           confirmDismiss: (_) async =>
@@ -88,15 +91,22 @@ class _HistorialPageState extends State<HistorialPage> {
                           onDismissed: (_) => vm.eliminar(r.id),
                           child: Card(
                             child: ListTile(
+                              contentPadding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
                               onTap: () => context.push('/recorrido/${r.id}'),
-                              leading: Icon(r.sincronizado ? Icons.cloud_done : Icons.cloud_off),
-                              title: Text(r.senderoNombre),
+                              leading: CircleAvatar(
+                                radius: 23,
+                                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                                foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
+                                child: Icon(r.sincronizado ? Icons.cloud_done : Icons.cloud_off),
+                              ),
+                              title: Text(r.senderoNombre, style: const TextStyle(fontWeight: FontWeight.w700)),
                               subtitle: Text('${Fmt.fecha(r.inicio)}\n${Fmt.distancia(r.distanciaM)} · '
                                   '${Fmt.duracion(r.duracionSeg)} · +${r.desnivelPositivo.round()} m'),
                               isThreeLine: true,
                               trailing: const Icon(Icons.chevron_right),
                             ),
                           ),
+                        ),
                         ),
                     ],
                   ),

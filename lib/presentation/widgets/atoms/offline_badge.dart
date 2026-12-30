@@ -7,11 +7,19 @@ class OfflineBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Chip(
-      avatar: Icon(disponible ? Icons.offline_pin : Icons.cloud_download_outlined, size: 18,
-          color: disponible ? cs.primary : cs.outline),
-      label: Text(disponible ? 'Disponible offline' : 'Sin descargar'),
-      visualDensity: VisualDensity.compact,
+    final fondo = disponible ? cs.primaryContainer : cs.surfaceContainerHighest;
+    final texto = disponible ? cs.onPrimaryContainer : cs.onSurfaceVariant;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(color: fondo, borderRadius: BorderRadius.circular(30)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(disponible ? Icons.offline_pin : Icons.cloud_download_outlined, size: 17, color: texto),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(disponible ? 'Disponible sin Internet' : 'Sin descargar',
+              style: TextStyle(color: texto, fontSize: 13, fontWeight: FontWeight.w600)),
+        ),
+      ]),
     );
   }
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-enum AppButtonTipo { primario, tonal, peligro, contorno }
+import '../../../core/theme/app_theme.dart';
+
+enum AppButtonTipo { primario, tonal, peligro, peligroSuave, contorno }
 
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -26,24 +28,26 @@ class AppButton extends StatelessWidget {
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icono != null) ...[Icon(icono, size: 20), const SizedBox(width: 8)],
-              Flexible(child: Text(etiqueta, overflow: TextOverflow.ellipsis)),
+              if (icono != null) ...[Icon(icono, size: 22), const SizedBox(width: 8)],
+              Flexible(child: Text(etiqueta, textAlign: TextAlign.center)),
             ],
           );
     final accion = cargando ? null : onPressed;
-    return switch (tipo) {
+    final boton = switch (tipo) {
       AppButtonTipo.primario => FilledButton(onPressed: accion, child: hijo),
       AppButtonTipo.tonal => FilledButton.tonal(onPressed: accion, child: hijo),
       AppButtonTipo.peligro => FilledButton(
           onPressed: accion,
-          style: FilledButton.styleFrom(backgroundColor: cs.error, foregroundColor: cs.onError),
+          style: FilledButton.styleFrom(backgroundColor: AppTheme.rojo, foregroundColor: Colors.white),
           child: hijo,
         ),
-      AppButtonTipo.contorno => OutlinedButton(
+      AppButtonTipo.peligroSuave => FilledButton(
           onPressed: accion,
-          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+          style: FilledButton.styleFrom(backgroundColor: cs.errorContainer, foregroundColor: cs.onErrorContainer),
           child: hijo,
         ),
+      AppButtonTipo.contorno => OutlinedButton(onPressed: accion, child: hijo),
     };
+    return SizedBox(width: double.infinity, child: boton);
   }
 }

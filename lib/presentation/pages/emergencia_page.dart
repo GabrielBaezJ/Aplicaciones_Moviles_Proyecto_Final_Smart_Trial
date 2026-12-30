@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/emergency_data.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/validators.dart';
 import '../viewmodels/auth_viewmodel.dart';
@@ -50,7 +51,6 @@ class _EmergenciaPageState extends State<EmergenciaPage> {
     final uid = context.read<AuthViewModel>().usuario?.uid ?? '';
     final u = vm.ubicacion;
     final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
 
     return SeccionTemplate(
       titulo: 'Emergencia',
@@ -62,41 +62,65 @@ class _EmergenciaPageState extends State<EmergenciaPage> {
       cuerpo: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
         children: [
-          Card(
-            color: cs.errorContainer,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Tu ubicación actual', style: t.titleMedium?.copyWith(color: cs.onErrorContainer)),
-                const SizedBox(height: 6),
-                Text(
-                  u == null ? (vm.buscandoUbicacion ? 'Buscando señal GPS…' : 'Sin ubicación todavía') : Fmt.coordenadas(u.latitud, u.longitud),
-                  style: t.headlineSmall?.copyWith(fontWeight: FontWeight.bold, color: cs.onErrorContainer),
-                ),
-                if (u != null) Text('Altitud: ${Fmt.altitud(u.altitud)}', style: TextStyle(color: cs.onErrorContainer)),
-                const SizedBox(height: 4),
-                Text('Dicta estas coordenadas al 911. El GPS funciona sin Internet.',
-                    style: t.bodySmall?.copyWith(color: cs.onErrorContainer)),
-                const SizedBox(height: 8),
-                Row(children: [
-                  OutlinedButton.icon(
-                    onPressed: vm.buscandoUbicacion ? null : vm.refrescarUbicacion,
-                    icon: const Icon(Icons.my_location),
-                    label: const Text('Actualizar'),
-                  ),
-                  const SizedBox(width: 8),
-                  if (u != null)
-                    OutlinedButton.icon(
-                      onPressed: () {
-                        Clipboard.setData(ClipboardData(text: 'Necesito ayuda. Ubicación: ${Fmt.coordenadas(u.latitud, u.longitud)}'));
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Coordenadas copiadas')));
-                      },
-                      icon: const Icon(Icons.copy),
-                      label: const Text('Copiar'),
-                    ),
-                ]),
-              ]),
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [AppTheme.rojoOscuro, AppTheme.rojo],
+              ),
+              borderRadius: BorderRadius.circular(22),
             ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                const Icon(Icons.location_on, color: Colors.white),
+                const SizedBox(width: 6),
+                Expanded(child: Text('Tu ubicación actual', style: t.titleMedium?.copyWith(color: Colors.white))),
+              ]),
+              const SizedBox(height: 8),
+              Text(
+                u == null
+                    ? (vm.buscandoUbicacion ? 'Buscando señal GPS…' : 'Sin ubicación todavía')
+                    : Fmt.coordenadas(u.latitud, u.longitud),
+                style: t.headlineSmall?.copyWith(color: Colors.white),
+              ),
+              if (u != null)
+                Text('Altitud: ${Fmt.altitud(u.altitud)}', style: const TextStyle(color: Colors.white)),
+              const SizedBox(height: 4),
+              Text('Dicta estas coordenadas al 911. El GPS funciona sin Internet.',
+                  style: t.bodyMedium?.copyWith(color: Colors.white)),
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppTheme.rojo,
+                  minimumSize: const Size(64, 58),
+                ),
+                onPressed: () => _llamar('911'),
+                icon: const Icon(Icons.call),
+                label: const Text('Llamar al 911'),
+              ),
+              const SizedBox(height: 10),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                OutlinedButton.icon(
+                  style: _botonSobreRojo,
+                  onPressed: vm.buscandoUbicacion ? null : vm.refrescarUbicacion,
+                  icon: const Icon(Icons.my_location),
+                  label: const Text('Actualizar'),
+                ),
+                if (u != null)
+                  OutlinedButton.icon(
+                    style: _botonSobreRojo,
+                    onPressed: () {
+                      Clipboard.setData(ClipboardData(text: 'Necesito ayuda. Ubicación: ${Fmt.coordenadas(u.latitud, u.longitud)}'));
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Coordenadas copiadas')));
+                    },
+                    icon: const Icon(Icons.copy),
+                    label: const Text('Copiar'),
+                  ),
+              ]),
+            ]),
           ),
           const SizedBox(height: 16),
           Text('Números de emergencia', style: t.titleMedium),
@@ -119,15 +143,21 @@ class _EmergenciaPageState extends State<EmergenciaPage> {
             ),
           const SizedBox(height: 16),
           Text('Guías sin conexión', style: t.titleMedium),
+          const SizedBox(height: 8),
           Card(
+            clipBehavior: Clip.antiAlias,
             child: ExpansionTile(
+              shape: const Border(),
               leading: const Icon(Icons.explore_off),
               title: const Text('Si me pierdo'),
               children: [for (var i = 0; i < EmergencyData.protocoloPerdido.length; i++) ListTile(dense: true, leading: Text('${i + 1}.'), title: Text(EmergencyData.protocoloPerdido[i]))],
             ),
           ),
+          const SizedBox(height: 10),
           Card(
+            clipBehavior: Clip.antiAlias,
             child: ExpansionTile(
+              shape: const Border(),
               leading: const Icon(Icons.medical_services),
               title: const Text('Primeros auxilios básicos'),
               children: [for (final p in EmergencyData.primerosAuxilios) ListTile(dense: true, leading: const Icon(Icons.circle, size: 8), title: Text(p))],
@@ -138,6 +168,12 @@ class _EmergenciaPageState extends State<EmergenciaPage> {
     );
   }
 }
+
+final _botonSobreRojo = OutlinedButton.styleFrom(
+  foregroundColor: Colors.white,
+  disabledForegroundColor: Colors.white60,
+  side: const BorderSide(color: Colors.white70),
+);
 
 class _NuevoContactoDialog extends StatefulWidget {
   const _NuevoContactoDialog();

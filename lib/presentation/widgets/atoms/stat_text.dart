@@ -14,9 +14,11 @@ class StatText extends StatelessWidget {
       children: [
         FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(valor, style: (grande ? t.headlineMedium : t.titleLarge)?.copyWith(fontWeight: FontWeight.bold)),
+          child: Text(valor, style: (grande ? t.headlineMedium : t.titleLarge)?.copyWith(fontWeight: FontWeight.w800)),
         ),
-        Text(etiqueta, style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        Text(etiqueta,
+            textAlign: TextAlign.center,
+            style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
       ],
     );
   }

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../viewmodels/ajustes_viewmodel.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../viewmodels/sync_viewmodel.dart';
 import '../widgets/atoms/app_button.dart';
+import '../widgets/organisms/mountain_background.dart';
 import '../widgets/templates/seccion_template.dart';
 
 class PerfilPage extends StatelessWidget {
@@ -24,11 +26,29 @@ class PerfilPage extends StatelessWidget {
       cuerpo: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Card(
-            child: ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.person)),
-              title: Text(u?.nombre ?? '—'),
-              subtitle: Text(u?.email ?? ''),
+          MountainBackground(
+            colores: const [AppTheme.bosqueOscuro, AppTheme.bosque],
+            radio: BorderRadius.circular(22),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 22, 18, 26),
+              child: Row(children: [
+                CircleAvatar(
+                  radius: 32,
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppTheme.bosque,
+                  child: Text(
+                    (u?.nombre.trim().isNotEmpty ?? false) ? u!.nombre.trim()[0].toUpperCase() : '?',
+                    style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(u?.nombre ?? '—', style: t.titleLarge?.copyWith(color: Colors.white)),
+                    Text(u?.email ?? '', style: t.bodyMedium?.copyWith(color: Colors.white70)),
+                  ]),
+                ),
+              ]),
             ),
           ),
           const SizedBox(height: 12),
@@ -86,7 +106,7 @@ class PerfilPage extends StatelessWidget {
           AppButton(
             etiqueta: 'Cerrar sesión',
             icono: Icons.logout,
-            tipo: AppButtonTipo.peligro,
+            tipo: AppButtonTipo.peligroSuave,
             onPressed: () async {
               final ok = await showDialog<bool>(
                 context: context,

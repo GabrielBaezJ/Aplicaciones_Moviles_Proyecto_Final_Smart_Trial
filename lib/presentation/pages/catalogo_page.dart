@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../viewmodels/catalogo_viewmodel.dart';
 import '../viewmodels/sync_viewmodel.dart';
 import '../widgets/molecules/dificultad_filter_bar.dart';
+import '../widgets/molecules/empty_state.dart';
 import '../widgets/molecules/sendero_card.dart';
 import '../widgets/templates/seccion_template.dart';
 
@@ -60,13 +61,17 @@ class CatalogoPage extends StatelessWidget {
                     },
                     child: lista.isEmpty
                         ? ListView(children: const [
-                            SizedBox(height: 120),
-                            Center(child: Text('No hay senderos con ese filtro.')),
+                            SizedBox(height: 40),
+                            EmptyState(
+                              icono: Icons.landscape,
+                              titulo: 'No hay senderos',
+                              mensaje: 'Prueba con otro filtro o desliza hacia abajo para actualizar.',
+                            ),
                           ])
                         : ListView.separated(
                             padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
                             itemCount: lista.length,
-                            separatorBuilder: (_, __) => const SizedBox(height: 10),
+                            separatorBuilder: (_, __) => const SizedBox(height: 14),
                             itemBuilder: (_, i) => SenderoCard(
                               sendero: lista[i],
                               onTap: () => context.push('/sendero/${lista[i].id}'),

@@ -33,13 +33,17 @@ class TrailCanvas extends StatelessWidget {
         color: cs.surfaceContainerHighest,
         child: CustomPaint(
           painter: _TrailPainter(sendero, recorrido, posicion, fotos, cs),
-          child: Align(
-            alignment: Alignment.topRight,
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Icon(Icons.navigation, color: cs.outline), // norte arriba
-            ),
-          ),
+          child: Stack(children: [
+            Positioned(top: 8, right: 8, child: Icon(Icons.navigation, color: cs.outline)), // norte arriba
+            if (sendero.isEmpty && recorrido.isEmpty && fotos.isEmpty && posicion == null)
+              Center(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.route, size: 40, color: cs.outline),
+                  const SizedBox(height: 8),
+                  Text('Aquí se dibujará tu recorrido', style: TextStyle(color: cs.onSurfaceVariant)),
+                ]),
+              ),
+          ]),
         ),
       ),
     );
@@ -54,6 +58,22 @@ class _TrailPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Líneas suaves tipo curvas de nivel, como en un mapa de montaña.
+    final curvas = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..color = cs.primary.withValues(alpha: 0.10);
+    for (var i = 1; i <= 9; i++) {
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset(size.width * 0.18, size.height * 0.9), width: i * 90.0, height: i * 60.0),
+        curvas,
+      );
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset(size.width * 0.92, size.height * 0.1), width: i * 70.0, height: i * 48.0),
+        curvas,
+      );
+    }
+
     final todos = [...sendero, ...recorrido, ...fotos, if (pos != null) pos!];
     if (todos.isEmpty) return;
     var minLat = todos.first.latitud, maxLat = minLat, minLon = todos.first.longitud, maxLon = minLon;
@@ -103,9 +123,10 @@ class _TrailPainter extends CustomPainter {
         trazo(recorrido),
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 3.5
+          ..strokeWidth = 4.5
+          ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
-          ..color = Colors.deepOrange,
+          ..color = cs.secondary,
       );
     }
     for (final f in fotos) {

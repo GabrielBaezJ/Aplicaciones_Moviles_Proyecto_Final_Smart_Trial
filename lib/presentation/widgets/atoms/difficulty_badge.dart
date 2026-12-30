@@ -1,29 +1,39 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
 import '../../../domain/entities/sendero.dart';
 
+/// Colores de dificultad con contraste suficiente para texto blanco.
 Color colorDificultad(Dificultad d) => switch (d) {
-      Dificultad.facil => AppTheme.facil,
-      Dificultad.moderado => AppTheme.moderado,
-      Dificultad.dificil => AppTheme.dificil,
+      Dificultad.facil => const Color(0xFF1F7A4D),
+      Dificultad.moderado => const Color(0xFF9A5B00),
+      Dificultad.dificil => const Color(0xFFB3261E),
+    };
+
+IconData _iconoDificultad(Dificultad d) => switch (d) {
+      Dificultad.facil => Icons.directions_walk,
+      Dificultad.moderado => Icons.hiking,
+      Dificultad.dificil => Icons.terrain,
     };
 
 class DifficultyBadge extends StatelessWidget {
-  const DifficultyBadge(this.dificultad, {super.key});
+  const DifficultyBadge(this.dificultad, {super.key, this.sobreColor = false});
   final Dificultad dificultad;
+
+  /// Fondo blanco, para colocarla encima de un encabezado de color.
+  final bool sobreColor;
 
   @override
   Widget build(BuildContext context) {
     final c = colorDificultad(dificultad);
+    final texto = sobreColor ? c : Colors.white;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: c.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: c),
-      ),
-      child: Text(dificultad.etiqueta, style: TextStyle(color: c, fontWeight: FontWeight.w600, fontSize: 12)),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(color: sobreColor ? Colors.white : c, borderRadius: BorderRadius.circular(30)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(_iconoDificultad(dificultad), size: 16, color: texto),
+        const SizedBox(width: 5),
+        Text(dificultad.etiqueta, style: TextStyle(color: texto, fontWeight: FontWeight.w700, fontSize: 13)),
+      ]),
     );
   }
 }

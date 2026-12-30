@@ -9,8 +9,10 @@ import '../widgets/atoms/app_button.dart';
 import '../widgets/atoms/difficulty_badge.dart';
 import '../widgets/atoms/offline_badge.dart';
 import '../widgets/molecules/alerta_banner.dart';
+import '../widgets/molecules/section_title.dart';
 import '../widgets/molecules/stat_tile.dart';
 import '../widgets/organisms/elevation_profile.dart';
+import '../widgets/organisms/mountain_background.dart';
 import '../widgets/organisms/trail_canvas.dart';
 
 class SenderoDetallePage extends StatelessWidget {
@@ -44,22 +46,40 @@ class _Contenido extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(s.nombre, overflow: TextOverflow.ellipsis)),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: AppButton(
+            etiqueta: 'Iniciar recorrido',
+            icono: Icons.play_arrow,
+            onPressed: () => context.push('/grabacion?sendero=${s.id}'),
+          ),
+        ),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Wrap(spacing: 8, children: [DifficultyBadge(s.dificultad), OfflineBadge(disponible: s.descargado)]),
-          const SizedBox(height: 8),
-          Text('${s.provincia} · Ecuador', style: t.bodySmall),
+          MountainBackground(
+            colores: [Color.lerp(colorDificultad(s.dificultad), Colors.black, 0.5)!, colorDificultad(s.dificultad)],
+            radio: BorderRadius.circular(22),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 30),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                DifficultyBadge(s.dificultad, sobreColor: true),
+                const SizedBox(height: 14),
+                Text(s.nombre, style: t.headlineSmall?.copyWith(color: Colors.white)),
+                const SizedBox(height: 4),
+                Text('${s.provincia} · Ecuador', style: t.bodyMedium?.copyWith(color: Colors.white70)),
+              ]),
+            ),
+          ),
           const SizedBox(height: 12),
-          Text(s.descripcion),
-          const SizedBox(height: 16),
-          GridView.count(
-            crossAxisCount: 2,
-            childAspectRatio: 2.1,
-            crossAxisSpacing: 8,
-            mainAxisSpacing: 8,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
+          Align(alignment: Alignment.centerLeft, child: OfflineBadge(disponible: s.descargado)),
+          const SizedBox(height: 10),
+          Text(s.descripcion, style: t.bodyLarge),
+          const SizedBox(height: 14),
+          StatRows(
+            columnas: 2,
             children: [
               StatTile(icono: Icons.straighten, valor: Fmt.km(s.distanciaKm), etiqueta: 'Distancia'),
               StatTile(icono: Icons.trending_up, valor: '+${s.desnivelPositivoM.round()} m', etiqueta: 'Desnivel'),
@@ -67,18 +87,18 @@ class _Contenido extends StatelessWidget {
               StatTile(icono: Icons.schedule, valor: Fmt.duracionMin(s.duracionEstimadaMin), etiqueta: 'Duración est.'),
             ],
           ),
-          const SizedBox(height: 16),
-          Text('Perfil de elevación', style: t.titleMedium),
-          const SizedBox(height: 8),
+          const SectionTitle('Perfil de elevación', icono: Icons.show_chart),
           ElevationProfile(puntos: s.puntos),
-          const SizedBox(height: 16),
-          Text('Trazado del sendero', style: t.titleMedium),
-          const SizedBox(height: 8),
+          const SectionTitle('Trazado del sendero', icono: Icons.route),
           TrailCanvas(sendero: s.puntos, altura: 220),
-          const SizedBox(height: 16),
+          const SectionTitle('Clima', icono: Icons.thermostat),
           Card(
+            color: Theme.of(context).colorScheme.tertiaryContainer,
             child: ListTile(
-              leading: const Icon(Icons.wb_cloudy),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+              textColor: Theme.of(context).colorScheme.onTertiaryContainer,
+              iconColor: Theme.of(context).colorScheme.onTertiaryContainer,
+              leading: const Icon(Icons.wb_cloudy, size: 34),
               title: Text(c == null
                   ? 'Clima no disponible sin conexión'
                   : '${c.temperaturaC.round()} °C · ${c.descripcion}'),
@@ -122,13 +142,7 @@ class _Contenido extends StatelessWidget {
             tipo: AppButtonTipo.tonal,
             onPressed: () => context.push('/sendero/${s.id}/mapa'),
           ),
-          const SizedBox(height: 12),
-          AppButton(
-            etiqueta: 'Iniciar recorrido',
-            icono: Icons.play_arrow,
-            onPressed: () => context.push('/grabacion?sendero=${s.id}'),
-          ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
         ],
       ),
     );
