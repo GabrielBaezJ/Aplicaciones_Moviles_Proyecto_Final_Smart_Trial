@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../presentation/pages/brujula_page.dart';
 import '../../presentation/pages/catalogo_page.dart';
 import '../../presentation/pages/emergencia_page.dart';
+import '../../presentation/pages/ficha_medica_page.dart';
 import '../../presentation/pages/grabacion_page.dart';
 import '../../presentation/pages/historial_page.dart';
 import '../../presentation/pages/home_shell.dart';
@@ -55,6 +56,7 @@ GoRouter crearRouter(AuthViewModel auth) => GoRouter(
           builder: (_, s) => RecorridoDetallePage(recorridoId: s.pathParameters['id']!),
         ),
         GoRoute(path: '/brujula', builder: (_, __) => const BrujulaPage()),
+        GoRoute(path: '/ficha-medica', builder: (_, __) => const FichaMedicaPage()),
       ],
       errorBuilder: (_, state) => Scaffold(body: Center(child: Text('Ruta no encontrada: ${state.uri}'))),
     );

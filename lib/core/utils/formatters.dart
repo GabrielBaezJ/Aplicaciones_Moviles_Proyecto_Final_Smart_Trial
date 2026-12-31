@@ -20,6 +20,8 @@ abstract final class Fmt {
 
   static String fecha(DateTime d) => DateFormat('dd/MM/yyyy HH:mm').format(d);
 
+  static String hora(DateTime d) => DateFormat('HH:mm').format(d);
+
   static String altitud(double? m) => m == null ? '--' : '${m.round()} m';
 
   static String velocidad(double kmh) => '${kmh.toStringAsFixed(1)} km/h';

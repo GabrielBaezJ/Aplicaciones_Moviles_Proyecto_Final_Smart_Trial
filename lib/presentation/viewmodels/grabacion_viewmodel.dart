@@ -51,6 +51,7 @@ class GrabacionViewModel extends BaseViewModel {
   final CalcularEstadisticas _calcular;
   final AjustesViewModel _ajustes;
   static const _uuid = Uuid();
+  static const _idRecordatorio = 1001; // fijo: cada aviso reemplaza al anterior
 
   EstadoGrabacion estado = EstadoGrabacion.inactivo;
   Sendero? sendero;
@@ -73,6 +74,8 @@ class GrabacionViewModel extends BaseViewModel {
   PuntoGeografico? _ultimo;
   EvaluacionDesviacion? evaluacion;
   bool recuperado = false;
+  /// Aviso de descanso pendiente de leer.
+  String? recordatorio;
 
   StreamSubscription<PosicionGps>? _subGps;
   StreamSubscription<MuestraMovimiento>? _subMov;
@@ -130,6 +133,8 @@ class GrabacionViewModel extends BaseViewModel {
       if (estado == EstadoGrabacion.grabando) {
         segundos++;
         _revisarInactividad();
+        // [segundos] no avanza en pausa: cuenta solo el tiempo caminado.
+        if (segundos % AppConstants.restReminderInterval.inSeconds == 0) _recordarDescanso();
         notifyListeners();
       }
     });
@@ -175,6 +180,7 @@ class GrabacionViewModel extends BaseViewModel {
       await WakelockPlus.disable();
     } catch (_) {}
     estado = EstadoGrabacion.inactivo;
+    recordatorio = null;
     notifyListeners();
     return r;
   }
@@ -295,6 +301,21 @@ class GrabacionViewModel extends BaseViewModel {
     );
   }
 
+  Future<void> _recordarDescanso() async {
+    final texto = 'Llevas ${segundos ~/ 60} minutos. Descansa un momento y toma agua.';
+    recordatorio = texto;
+    notifyListeners();
+    try {
+      await HapticFeedback.vibrate();
+      await _notificaciones.recordatorio(id: _idRecordatorio, titulo: '💧 Hora de descansar', cuerpo: texto);
+    } catch (_) {}
+  }
+
+  void cerrarRecordatorio() {
+    recordatorio = null;
+    notifyListeners();
+  }
+
   Future<void> _emitirAlerta(TipoAlerta tipo, String mensaje, PuntoGeografico? p, double distancia) async {
     final id = recorridoId;
     if (id == null) return;
@@ -363,6 +384,7 @@ class GrabacionViewModel extends BaseViewModel {
     posicion = null;
     _ultimo = null;
     evaluacion = null;
+    recordatorio = null;
     _ultAlertaDesvio = _ultAlertaInactividad = null;
   }
 

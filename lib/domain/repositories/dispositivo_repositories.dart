@@ -22,6 +22,8 @@ abstract class SensoresRepository {
 abstract class NotificacionesRepository {
   Future<void> inicializar();
   Future<void> alerta({required int id, required String titulo, required String cuerpo});
+  /// Aviso amable, sin tono de alarma.
+  Future<void> recordatorio({required int id, required String titulo, required String cuerpo});
 }
 
 abstract class MapaOfflineRepository {

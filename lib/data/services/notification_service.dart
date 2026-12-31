@@ -34,4 +34,19 @@ class NotificationService implements NotificacionesRepository {
     );
     await _plugin.show(id: id, title: titulo, body: cuerpo, notificationDetails: detalles);
   }
+
+  @override
+  Future<void> recordatorio({required int id, required String titulo, required String cuerpo}) async {
+    await inicializar();
+    const detalles = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'recordatorios',
+        'Recordatorios',
+        channelDescription: 'Descansar e hidratarse durante el recorrido',
+        importance: Importance.high,
+        priority: Priority.high,
+      ),
+    );
+    await _plugin.show(id: id, title: titulo, body: cuerpo, notificationDetails: detalles);
+  }
 }

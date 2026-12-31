@@ -20,6 +20,7 @@ import '../../data/repositories/ajustes_repository_impl.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../data/repositories/clima_repository_impl.dart';
 import '../../data/repositories/emergencia_repository_impl.dart';
+import '../../data/repositories/ficha_medica_repository_impl.dart';
 import '../../data/repositories/recorrido_repository_impl.dart';
 import '../../data/repositories/sendero_repository_impl.dart';
 import '../../data/services/connectivity_service.dart';
@@ -33,6 +34,7 @@ import '../../domain/repositories/auth_repository.dart';
 import '../../domain/repositories/clima_repository.dart';
 import '../../domain/repositories/dispositivo_repositories.dart';
 import '../../domain/repositories/emergencia_repository.dart';
+import '../../domain/repositories/ficha_medica_repository.dart';
 import '../../domain/repositories/recorrido_repository.dart';
 import '../../domain/repositories/sendero_repository.dart';
 import '../../domain/usecases/auth_usecases.dart';
@@ -42,6 +44,7 @@ import '../../presentation/viewmodels/ajustes_viewmodel.dart';
 import '../../presentation/viewmodels/auth_viewmodel.dart';
 import '../../presentation/viewmodels/catalogo_viewmodel.dart';
 import '../../presentation/viewmodels/emergencia_viewmodel.dart';
+import '../../presentation/viewmodels/ficha_medica_viewmodel.dart';
 import '../../presentation/viewmodels/grabacion_viewmodel.dart';
 import '../../presentation/viewmodels/historial_viewmodel.dart';
 import '../../presentation/viewmodels/sendero_detalle_viewmodel.dart';
@@ -94,6 +97,10 @@ List<SingleChildWidget> buildProviders(SharedPreferences prefs) => [
         create: (c) => AjustesRepositoryImpl(c.read<PreferenciasDataSource>()),
       ),
 
+      Provider<FichaMedicaRepository>(
+        create: (c) => FichaMedicaRepositoryImpl(c.read<PreferenciasDataSource>()),
+      ),
+
       // ---- Casos de uso ----
       Provider<ObtenerSenderos>(create: (c) => ObtenerSenderos(c.read<SenderoRepository>())),
       Provider<DescargarSendero>(
@@ -119,11 +126,15 @@ List<SingleChildWidget> buildProviders(SharedPreferences prefs) => [
           IniciarSesion(c.read<AuthRepository>()),
           RegistrarUsuario(c.read<AuthRepository>()),
           CerrarSesion(c.read<AuthRepository>()),
+          RecuperarContrasena(c.read<AuthRepository>()),
           c.read<AuthRepository>(),
         ),
       ),
       ChangeNotifierProvider<AjustesViewModel>(
         create: (c) => AjustesViewModel(c.read<AjustesRepository>()),
+      ),
+      ChangeNotifierProvider<FichaMedicaViewModel>(
+        create: (c) => FichaMedicaViewModel(c.read<FichaMedicaRepository>()),
       ),
       ChangeNotifierProvider<SyncViewModel>(
         create: (c) => SyncViewModel(

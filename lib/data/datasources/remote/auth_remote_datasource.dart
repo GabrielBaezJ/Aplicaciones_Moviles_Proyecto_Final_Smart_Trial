@@ -48,6 +48,20 @@ class AuthRemoteDataSource {
 
   Future<void> cerrarSesion() => _auth.signOut();
 
+  /// Envía por correo el enlace para crear una contraseña nueva.
+  Future<void> recuperarContrasena(String email) async {
+    try {
+      await _auth.setLanguageCode('es');
+      await _auth.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (e) {
+      // Misma respuesta exista o no la cuenta, para no revelar quién está registrado.
+      if (e.code == 'user-not-found') return;
+      throw AuthFailure(e.code == 'network-request-failed'
+          ? 'Sin conexión. Para recuperar la contraseña necesitas Internet.'
+          : _mensaje(e.code));
+    }
+  }
+
   String _mensaje(String code) => switch (code) {
         'user-not-found' || 'wrong-password' || 'invalid-credential' => 'Correo o contraseña incorrectos.',
         'invalid-email' => 'El correo no es válido.',

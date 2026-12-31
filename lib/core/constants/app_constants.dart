@@ -14,6 +14,7 @@ abstract final class AppConstants {
   static const minPointDistanceM = 4.0; // filtro de ruido entre puntos
   static const alertCooldown = Duration(seconds: 90);
   static const inactivityLimit = Duration(minutes: 10);
+  static const restReminderInterval = Duration(minutes: 30); // descansar e hidratarse
   static const flushEveryPoints = 15; // persistencia incremental (tolerancia a cierres)
   static const maxPointsSync = 1500;
 
@@ -21,6 +22,7 @@ abstract final class AppConstants {
   static const prefDeviation = 'pref_umbral_desvio';
   static const prefLastWeather = 'pref_ultimo_clima';
   static const prefLastSync = 'pref_ultima_sync';
+  static const prefMedicalCard = 'pref_ficha_medica';
 
   // API REST (Open-Meteo, sin API key)
   static const weatherBaseUrl = 'https://api.open-meteo.com/v1/forecast';

@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/emergency_data.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/sms.dart';
 import '../../core/utils/validators.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../viewmodels/emergencia_viewmodel.dart';
+import '../viewmodels/ficha_medica_viewmodel.dart';
 import '../widgets/molecules/confirmar_borrado.dart';
 import '../widgets/molecules/contacto_tile.dart';
+import '../widgets/molecules/enviar_sms.dart';
+import '../widgets/molecules/ficha_medica_card.dart';
 import '../widgets/templates/seccion_template.dart';
 
 class EmergenciaPage extends StatefulWidget {
@@ -34,6 +39,15 @@ class _EmergenciaPageState extends State<EmergenciaPage> {
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo abrir el marcador.')));
     }
+  }
+
+  /// Actualiza la ubicación antes de escribirla: la de pantalla puede ser antigua.
+  Future<void> _enviarUbicacion() async {
+    final vm = context.read<EmergenciaViewModel>();
+    await vm.refrescarUbicacion();
+    final u = vm.ubicacion;
+    if (u == null || !mounted) return;
+    await enviarPorSms(context, Sms.ubicacion(u.latitud, u.longitud));
   }
 
   Future<void> _nuevoContacto() async {
@@ -102,6 +116,15 @@ class _EmergenciaPageState extends State<EmergenciaPage> {
                 icon: const Icon(Icons.call),
                 label: const Text('Llamar al 911'),
               ),
+              if (u != null) ...[
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  style: _botonSobreRojo,
+                  onPressed: vm.buscandoUbicacion ? null : _enviarUbicacion,
+                  icon: const Icon(Icons.sms),
+                  label: const Text('Enviar mi ubicación por SMS'),
+                ),
+              ],
               const SizedBox(height: 10),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 OutlinedButton.icon(
@@ -122,6 +145,11 @@ class _EmergenciaPageState extends State<EmergenciaPage> {
                   ),
               ]),
             ]),
+          ),
+          const SizedBox(height: 12),
+          FichaMedicaCard(
+            ficha: context.watch<FichaMedicaViewModel>().leer(uid),
+            onTap: () => context.push('/ficha-medica'),
           ),
           const SizedBox(height: 16),
           Text('Números de emergencia', style: t.titleMedium),

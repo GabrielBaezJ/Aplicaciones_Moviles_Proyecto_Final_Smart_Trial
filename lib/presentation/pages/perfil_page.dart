@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../viewmodels/ajustes_viewmodel.dart';
 import '../viewmodels/auth_viewmodel.dart';
+import '../viewmodels/ficha_medica_viewmodel.dart';
 import '../viewmodels/sync_viewmodel.dart';
 import '../widgets/atoms/app_button.dart';
+import '../widgets/molecules/ficha_medica_card.dart';
 import '../widgets/organisms/mountain_background.dart';
 import '../widgets/templates/seccion_template.dart';
 
@@ -50,6 +53,11 @@ class PerfilPage extends StatelessWidget {
                 ),
               ]),
             ),
+          ),
+          const SizedBox(height: 12),
+          FichaMedicaCard(
+            ficha: context.watch<FichaMedicaViewModel>().leer(u?.uid ?? ''),
+            onTap: () => context.push('/ficha-medica'),
           ),
           const SizedBox(height: 12),
           Card(

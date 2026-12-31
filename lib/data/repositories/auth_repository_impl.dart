@@ -17,4 +17,6 @@ class AuthRepositoryImpl implements AuthRepository {
       _remote.registrar(nombre, email, password);
   @override
   Future<void> cerrarSesion() => _remote.cerrarSesion();
+  @override
+  Future<void> recuperarContrasena(String email) => _remote.recuperarContrasena(email);
 }

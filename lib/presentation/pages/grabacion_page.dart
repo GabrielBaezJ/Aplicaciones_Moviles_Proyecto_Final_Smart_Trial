@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../core/utils/sms.dart';
 import '../../domain/entities/punto_geografico.dart';
 import '../../domain/entities/sendero.dart';
 import '../../domain/repositories/dispositivo_repositories.dart';
@@ -14,6 +15,8 @@ import '../widgets/atoms/app_button.dart';
 import '../widgets/molecules/alerta_banner.dart';
 import '../widgets/molecules/app_bar_nombre.dart';
 import '../widgets/molecules/connection_banner.dart';
+import '../widgets/molecules/enviar_sms.dart';
+import '../widgets/molecules/recordatorio_card.dart';
 import '../widgets/organisms/compass_dial.dart';
 import '../widgets/organisms/stats_grid.dart';
 import '../widgets/organisms/trail_canvas.dart';
@@ -68,6 +71,30 @@ class _GrabacionPageState extends State<GrabacionPage> {
     if (r != null && mounted) context.pushReplacement('/recorrido/${r.id}');
   }
 
+  Future<void> _avisarSalida() {
+    final s = _sendero;
+    return enviarPorSms(
+      context,
+      Sms.avisoSalida(
+        salida: DateTime.now(),
+        sendero: s?.nombre,
+        provincia: s?.provincia,
+        duracionMin: s?.duracionEstimadaMin,
+      ),
+    );
+  }
+
+  Future<void> _enviarUbicacion() async {
+    final vm = context.read<GrabacionViewModel>();
+    final p = vm.posicion ?? await context.read<UbicacionRepository>().actual();
+    if (!mounted) return;
+    if (p == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Todavía no hay señal GPS.')));
+      return;
+    }
+    await enviarPorSms(context, Sms.ubicacion(p.latitud, p.longitud));
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<GrabacionViewModel>();
@@ -96,6 +123,10 @@ class _GrabacionPageState extends State<GrabacionPage> {
                   padding: const EdgeInsets.all(16),
                   children: [
                     if (vm.error != null) ...[AlertaBanner(mensaje: vm.error!), const SizedBox(height: 12)],
+                    if (vm.activo && vm.recordatorio != null) ...[
+                      RecordatorioCard(mensaje: vm.recordatorio!, onCerrar: vm.cerrarRecordatorio),
+                      const SizedBox(height: 12),
+                    ],
                     if (vm.desviado && vm.evaluacion != null) ...[
                       AlertaBanner(
                         mensaje: 'Fuera del sendero: ${Fmt.distancia(vm.evaluacion!.distanciaM)}. '
@@ -129,9 +160,16 @@ class _GrabacionPageState extends State<GrabacionPage> {
                     ],
                     StatsGrid(vm: vm),
                     const SizedBox(height: 16),
-                    if (!vm.activo)
-                      AppButton(etiqueta: 'Iniciar recorrido', icono: Icons.play_arrow, onPressed: _iniciar)
-                    else ...[
+                    if (!vm.activo) ...[
+                      AppButton(etiqueta: 'Iniciar recorrido', icono: Icons.play_arrow, onPressed: _iniciar),
+                      const SizedBox(height: 12),
+                      AppButton(
+                        etiqueta: 'Avisar antes de salir',
+                        icono: Icons.sms,
+                        tipo: AppButtonTipo.contorno,
+                        onPressed: _avisarSalida,
+                      ),
+                    ] else ...[
                       Row(children: [
                         Expanded(
                           child: AppButton(
@@ -151,6 +189,13 @@ class _GrabacionPageState extends State<GrabacionPage> {
                           ),
                         ),
                       ]),
+                      const SizedBox(height: 12),
+                      AppButton(
+                        etiqueta: 'Enviar mi ubicación por SMS',
+                        icono: Icons.sms,
+                        tipo: AppButtonTipo.contorno,
+                        onPressed: _enviarUbicacion,
+                      ),
                       const SizedBox(height: 12),
                       AppButton(
                         etiqueta: 'Finalizar recorrido',

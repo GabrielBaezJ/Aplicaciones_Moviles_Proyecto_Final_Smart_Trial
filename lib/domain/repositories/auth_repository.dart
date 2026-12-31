@@ -6,4 +6,5 @@ abstract class AuthRepository {
   Future<Usuario> iniciarSesion(String email, String password);
   Future<Usuario> registrar(String nombre, String email, String password);
   Future<void> cerrarSesion();
+  Future<void> recuperarContrasena(String email);
 }

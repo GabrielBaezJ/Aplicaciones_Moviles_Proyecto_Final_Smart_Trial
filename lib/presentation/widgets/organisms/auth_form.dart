@@ -7,6 +7,7 @@ import '../../viewmodels/auth_viewmodel.dart';
 import '../atoms/app_button.dart';
 import '../atoms/app_text_field.dart';
 import '../molecules/alerta_banner.dart';
+import '../molecules/recuperar_contrasena_dialog.dart';
 
 /// Formulario de login o registro (con validaciones).
 class AuthForm extends StatefulWidget {
@@ -75,6 +76,20 @@ class _AuthFormState extends State<AuthForm> {
             accion: widget.registro ? TextInputAction.next : TextInputAction.done,
             onSubmitted: widget.registro ? null : (_) => _enviar(),
           ),
+          if (!widget.registro)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => RecuperarContrasenaDialog(
+                    correoInicial: _email.text,
+                    enviar: vm.recuperarContrasena,
+                  ),
+                ),
+                child: const Text('¿Olvidaste tu contraseña?'),
+              ),
+            ),
           if (widget.registro) ...[
             const SizedBox(height: 14),
             AppTextField(

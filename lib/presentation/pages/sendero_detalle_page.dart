@@ -4,12 +4,14 @@ import 'package:provider/provider.dart';
 
 import '../../core/di/injection.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/sms.dart';
 import '../viewmodels/sendero_detalle_viewmodel.dart';
 import '../widgets/atoms/app_button.dart';
 import '../widgets/atoms/difficulty_badge.dart';
 import '../widgets/atoms/offline_badge.dart';
 import '../widgets/molecules/alerta_banner.dart';
 import '../widgets/molecules/app_bar_nombre.dart';
+import '../widgets/molecules/enviar_sms.dart';
 import '../widgets/molecules/section_title.dart';
 import '../widgets/molecules/stat_tile.dart';
 import '../widgets/organisms/elevation_profile.dart';
@@ -93,6 +95,22 @@ class _Contenido extends StatelessWidget {
               StatTile(icono: Icons.schedule, valor: Fmt.duracionMin(s.duracionEstimadaMin), etiqueta: 'Duración est.'),
             ],
           ),
+          const SizedBox(height: 12),
+          AppButton(
+            etiqueta: 'Avisar antes de salir',
+            icono: Icons.sms,
+            tipo: AppButtonTipo.contorno,
+            onPressed: () => enviarPorSms(
+              context,
+              Sms.avisoSalida(
+                salida: DateTime.now(),
+                sendero: s.nombre,
+                provincia: s.provincia,
+                duracionMin: s.duracionEstimadaMin,
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
           ElevationProfile(puntos: s.puntos),
           const SectionTitle('Trazado del sendero', icono: Icons.route),
           TrailCanvas(sendero: s.puntos, altura: 220),
