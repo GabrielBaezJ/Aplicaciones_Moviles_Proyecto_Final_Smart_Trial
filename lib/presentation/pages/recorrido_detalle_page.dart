@@ -74,7 +74,7 @@ class _Contenido extends StatelessWidget {
               StatTile(icono: Icons.south, valor: Fmt.altitud(r.altitudMin), etiqueta: 'Alt. mín.'),
             ],
           ),
-          const SectionTitle('Perfil de elevación', icono: Icons.show_chart),
+          const SizedBox(height: 16),
           ElevationProfile(puntos: r.puntos),
           if (vm.alertas.isNotEmpty) ...[
             SectionTitle('Alertas (${vm.alertas.length})', icono: Icons.warning_amber),

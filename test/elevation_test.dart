@@ -113,4 +113,29 @@ void main() {
 
     expect(find.text('Sin datos de elevación'), findsOneWidget);
   });
+
+  testWidgets('dibuja el perfil dentro de una lista desplazable', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ListView(
+            children: const [
+              ElevationProfile(
+                puntos: [
+                  PuntoGeografico(latitud: -0.2, longitud: -78.5, altitud: 2900),
+                  PuntoGeografico(latitud: -0.1, longitud: -78.4, altitud: 3100),
+                ],
+              ),
+              Text('Contenido siguiente'),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Contenido siguiente'), findsOneWidget);
+  });
 }

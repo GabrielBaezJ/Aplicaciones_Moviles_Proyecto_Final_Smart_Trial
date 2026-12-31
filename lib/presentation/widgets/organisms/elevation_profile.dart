@@ -75,7 +75,7 @@ class ElevationProfile extends StatelessWidget {
             builder: (context, constraints) {
               const anchoCotas = 76.0;
               return Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: Container(
