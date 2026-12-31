@@ -9,6 +9,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/validators.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../viewmodels/emergencia_viewmodel.dart';
+import '../widgets/molecules/confirmar_borrado.dart';
 import '../widgets/molecules/contacto_tile.dart';
 import '../widgets/templates/seccion_template.dart';
 
@@ -139,7 +140,11 @@ class _EmergenciaPageState extends State<EmergenciaPage> {
               telefono: c.telefono,
               detalle: c.descripcion,
               onLlamar: () => _llamar(c.telefono),
-              onEliminar: () => vm.eliminar(uid, c.id),
+              onEliminar: () async {
+                if (await confirmarBorrarContacto(context, c.nombre)) {
+                  await vm.eliminar(uid, c.id);
+                }
+              },
             ),
           const SizedBox(height: 16),
           Text('Guías sin conexión', style: t.titleMedium),

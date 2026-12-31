@@ -31,4 +31,10 @@ abstract final class Fmt {
     const p = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
     return p[((grados % 360) / 45).round() % 8];
   }
+
+  /// Igual que [cardinal] pero en palabras, para indicaciones: "noreste".
+  static String direccion(double grados) {
+    const p = ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'];
+    return p[((grados % 360) / 45).round() % 8];
+  }
 }

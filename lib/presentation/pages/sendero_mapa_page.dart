@@ -8,6 +8,7 @@ import '../../domain/repositories/dispositivo_repositories.dart';
 import '../../domain/repositories/sendero_repository.dart';
 import '../../domain/services/geo_calculator.dart';
 import '../viewmodels/sync_viewmodel.dart';
+import '../widgets/molecules/app_bar_nombre.dart';
 import '../widgets/organisms/trail_canvas.dart';
 
 /// Mapa del sendero: MapLibre (con región offline descargada) o vista Canvas 100 % offline.
@@ -69,8 +70,8 @@ class _SenderoMapaPageState extends State<SenderoMapaPage> {
   Widget build(BuildContext context) {
     final s = _sendero;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(s?.nombre ?? 'Mapa', overflow: TextOverflow.ellipsis),
+      appBar: AppBarNombre(
+        s?.nombre ?? 'Mapa',
         actions: [
           if (s != null)
             IconButton(

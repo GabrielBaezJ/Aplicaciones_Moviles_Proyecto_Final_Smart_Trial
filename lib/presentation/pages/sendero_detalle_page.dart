@@ -9,6 +9,7 @@ import '../widgets/atoms/app_button.dart';
 import '../widgets/atoms/difficulty_badge.dart';
 import '../widgets/atoms/offline_badge.dart';
 import '../widgets/molecules/alerta_banner.dart';
+import '../widgets/molecules/app_bar_nombre.dart';
 import '../widgets/molecules/section_title.dart';
 import '../widgets/molecules/stat_tile.dart';
 import '../widgets/organisms/elevation_profile.dart';
@@ -46,7 +47,7 @@ class _Contenido extends StatelessWidget {
     final tieneElevacion = s.puntos.length >= 2 && s.puntos.every((p) => p.tieneAltitud);
 
     return Scaffold(
-      appBar: AppBar(title: Text(s.nombre, overflow: TextOverflow.ellipsis)),
+      appBar: AppBarNombre(s.nombre),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),

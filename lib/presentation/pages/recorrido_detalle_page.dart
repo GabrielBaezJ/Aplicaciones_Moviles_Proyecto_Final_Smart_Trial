@@ -8,6 +8,7 @@ import '../../core/utils/formatters.dart';
 import '../../domain/entities/punto_geografico.dart';
 import '../viewmodels/historial_viewmodel.dart';
 import '../widgets/atoms/app_button.dart';
+import '../widgets/molecules/app_bar_nombre.dart';
 import '../widgets/molecules/section_title.dart';
 import '../widgets/molecules/stat_tile.dart';
 import '../widgets/organisms/elevation_profile.dart';
@@ -37,7 +38,7 @@ class _Contenido extends StatelessWidget {
     final t = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(r.senderoNombre, overflow: TextOverflow.ellipsis)),
+      appBar: AppBarNombre(r.senderoNombre),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

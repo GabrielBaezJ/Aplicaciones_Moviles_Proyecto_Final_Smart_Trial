@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/utils/formatters.dart';
 import '../../domain/entities/alerta.dart';
 import '../../domain/entities/fotografia.dart';
 import '../../domain/entities/posicion_gps.dart';
@@ -270,7 +271,7 @@ class GrabacionViewModel extends BaseViewModel {
         _ultAlertaDesvio = ahora;
         _emitirAlerta(
           TipoAlerta.desviacion,
-          'Te desviaste ${ev.distanciaM.round()} m del sendero. Regresa con rumbo ${ev.rumboHaciaSendero.round()}°.',
+          'Se desvió ${ev.distanciaM.round()} m del sendero. Regrese hacia el ${Fmt.direccion(ev.rumboHaciaSendero)}.',
           p,
           ev.distanciaM,
         );

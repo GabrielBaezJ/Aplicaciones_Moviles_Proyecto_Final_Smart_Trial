@@ -12,6 +12,7 @@ import '../viewmodels/brujula_viewmodel.dart';
 import '../viewmodels/grabacion_viewmodel.dart';
 import '../widgets/atoms/app_button.dart';
 import '../widgets/molecules/alerta_banner.dart';
+import '../widgets/molecules/app_bar_nombre.dart';
 import '../widgets/molecules/connection_banner.dart';
 import '../widgets/organisms/compass_dial.dart';
 import '../widgets/organisms/stats_grid.dart';
@@ -83,8 +84,8 @@ class _GrabacionPageState extends State<GrabacionPage> {
           }
         },
         child: Scaffold(
-          appBar: AppBar(
-            title: Text(sendero?.nombre ?? 'Recorrido libre', overflow: TextOverflow.ellipsis),
+          appBar: AppBarNombre(
+            sendero?.nombre ?? 'Recorrido libre',
             automaticallyImplyLeading: !vm.activo,
           ),
           body: Column(
@@ -98,8 +99,7 @@ class _GrabacionPageState extends State<GrabacionPage> {
                     if (vm.desviado && vm.evaluacion != null) ...[
                       AlertaBanner(
                         mensaje: 'Fuera del sendero: ${Fmt.distancia(vm.evaluacion!.distanciaM)}. '
-                            'Rumbo para regresar: ${vm.evaluacion!.rumboHaciaSendero.round()}° '
-                            '${Fmt.cardinal(vm.evaluacion!.rumboHaciaSendero)}',
+                            'Regrese hacia el ${Fmt.direccion(vm.evaluacion!.rumboHaciaSendero)}.',
                       ),
                       const SizedBox(height: 12),
                     ],

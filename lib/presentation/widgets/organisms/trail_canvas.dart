@@ -32,7 +32,7 @@ class TrailCanvas extends StatelessWidget {
         width: double.infinity,
         color: cs.surfaceContainerHighest,
         child: CustomPaint(
-          painter: _TrailPainter(sendero, recorrido, posicion, fotos, cs),
+          painter: _TrailPainter(sendero, recorrido, posicion, fotos, cs, MediaQuery.textScalerOf(context)),
           child: Stack(children: [
             Positioned(top: 8, right: 8, child: Icon(Icons.navigation, color: cs.outline)), // norte arriba
             if (sendero.isEmpty && recorrido.isEmpty && fotos.isEmpty && posicion == null)
@@ -51,10 +51,11 @@ class TrailCanvas extends StatelessWidget {
 }
 
 class _TrailPainter extends CustomPainter {
-  _TrailPainter(this.sendero, this.recorrido, this.pos, this.fotos, this.cs);
+  _TrailPainter(this.sendero, this.recorrido, this.pos, this.fotos, this.cs, this.textScaler);
   final List<PuntoGeografico> sendero, recorrido, fotos;
   final PuntoGeografico? pos;
   final ColorScheme cs;
+  final TextScaler textScaler;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -146,6 +147,67 @@ class _TrailPainter extends CustomPainter {
             ..strokeWidth = 2
             ..color = Colors.white);
     }
+
+    // Al final, para que nada tape los rótulos. El color solo no basta (daltonismo).
+    if (sendero.length > 1) _rotularExtremos(canvas, size, sendero.map(a).toList());
+  }
+
+  void _rotularExtremos(Canvas canvas, Size size, List<Offset> trazo) {
+    final inicio = trazo.first, fin = trazo.last;
+    final norte = Rect.fromLTWH(size.width - 36, 4, 32, 32);
+    Rect punto(Offset o) => Rect.fromCircle(center: o, radius: 8);
+
+    // Sendero circular: los dos extremos caen en el mismo sitio.
+    if ((inicio - fin).distance < 24) {
+      _rotulo(canvas, size, 'Inicio y fin', inicio, Colors.green.shade800, [norte], trazo);
+      return;
+    }
+    final rotuloInicio = _rotulo(canvas, size, 'Inicio', inicio, Colors.green.shade800, [norte, punto(fin)], trazo);
+    _rotulo(canvas, size, 'Fin', fin, Colors.red.shade800, [norte, punto(inicio), rotuloInicio], trazo);
+  }
+
+  /// Dibuja [texto] junto a [punto]: en un lado que no tape [ocupado] y que
+  /// cubra lo menos posible del [trazo].
+  Rect _rotulo(
+    Canvas canvas,
+    Size size,
+    String texto,
+    Offset punto,
+    Color fondo,
+    List<Rect> ocupado,
+    List<Offset> trazo,
+  ) {
+    final pintor = TextPainter(
+      text: TextSpan(
+        text: texto,
+        style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: textScaler,
+    )..layout();
+    final ancho = pintor.width + 14, alto = pintor.height + 6;
+    const separacion = 11.0;
+
+    Rect en(double x, double y) => Rect.fromLTWH(
+          x.clamp(4.0, math.max(4.0, size.width - ancho - 4)),
+          y.clamp(4.0, math.max(4.0, size.height - alto - 4)),
+          ancho,
+          alto,
+        );
+    final lados = [
+      en(punto.dx + separacion, punto.dy - alto / 2), // derecha
+      en(punto.dx - separacion - ancho, punto.dy - alto / 2), // izquierda
+      en(punto.dx - ancho / 2, punto.dy + separacion), // abajo
+      en(punto.dx - ancho / 2, punto.dy - separacion - alto), // arriba
+    ];
+    final libres = lados.where((r) => !r.overlaps(Rect.fromCircle(center: punto, radius: 8)) && !ocupado.any(r.overlaps));
+    int tapados(Rect r) => trazo.where(r.contains).length;
+    final caja = libres.isEmpty
+        ? lados.first
+        : libres.reduce((mejor, r) => tapados(r) < tapados(mejor) ? r : mejor);
+    canvas.drawRRect(RRect.fromRectAndRadius(caja, const Radius.circular(8)), Paint()..color = fondo);
+    pintor.paint(canvas, caja.topLeft + const Offset(7, 3));
+    return caja;
   }
 
   @override
